@@ -2,7 +2,7 @@
 
 **Windows x64** · **Pro бесплатно / Free Pro** · CLI · MCP
 
-[Скачать после публикации / Releases](https://github.com/Allannoo/database-migration-guard/releases) · [Установка / Setup](PRO.md) · [MCP](mcp.example.json) · [Что нового / Release notes](RELEASE.md)
+[**Скачать / Download Windows x64**](https://github.com/Allannoo/database-migration-guard/releases/download/v1.0.0-free-pro.1/guard-free-pro-windows-x64.zip) · [SHA-256](https://github.com/Allannoo/database-migration-guard/releases/download/v1.0.0-free-pro.1/guard-free-pro-windows-x64.zip.sha256) · [v1.0.0-free-pro.1](https://github.com/Allannoo/database-migration-guard/releases/tag/v1.0.0-free-pro.1) · [Установка / Setup](PRO.md) · [MCP](mcp.example.json) · [Что нового / Release notes](RELEASE.md)
 
 Сравните две схемы PostgreSQL до развёртывания. Посмотрите, какие изменения требуют ручного решения, прежде чем передавать миграцию в работу.
 
@@ -20,9 +20,9 @@ Compare two PostgreSQL schemas before deployment. Review changes that need a hum
 
 ## Первый отчёт · First report
 
-После публикации скачайте `guard-free-pro-windows-x64.zip` в [Releases](https://github.com/Allannoo/database-migration-guard/releases), проверьте контрольную сумму и распакуйте в отдельную папку. Откройте в ней PowerShell. Команда использует файлы из комплекта. Для английского отчёта замените `ru` на `en`.
+Скачайте `guard-free-pro-windows-x64.zip` в [Releases](https://github.com/Allannoo/database-migration-guard/releases/tag/v1.0.0-free-pro.1), проверьте контрольную сумму и распакуйте в отдельную папку. Откройте в ней PowerShell. Команда использует файлы из комплекта. Для английского отчёта замените `ru` на `en`.
 
-After publication, get the Windows ZIP from Releases, verify its checksum and extract it to a new folder. Open PowerShell there. This command uses bundled inputs. Replace `ru` with `en` for English.
+Get the Windows ZIP from Releases, verify its checksum and extract it to a new folder. Open PowerShell there. This command uses bundled inputs. Replace `ru` with `en` for English.
 
 ```powershell
 .\guard.cmd plan --actual before.sql --desired after.sql --format html --output report.html --lang ru
