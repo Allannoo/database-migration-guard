@@ -1,0 +1,206 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-WMXbpsH0UDudS0L5bU1AUYrhu8EZxuPrpnTdD1HmbsA=&#x27;; style-src &#x27;sha256-ycPVP6XpSOLzPXuNXxwmjOhyS73e3UgDpp9XQboCOl0=&#x27;; connect-src &#x27;none&#x27;; form-action &#x27;none&#x27;; base-uri &#x27;none&#x27;"><title>Ревью миграции | Database Migration Guard</title><style>
+:root{color-scheme:light;--text:#202838;--muted:#526079;--line:#dce2ed;--blue:#1748cc;
+--stop:#b82639;--risk:#90510b;--info:#3d5daf;--pale:#f1f5ff;--paper:#fff;--pad:48px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#edf0f5;color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+main{max-width:1096px;margin:26px auto;background:var(--paper);padding:0 var(--pad) 24px;border:1px solid var(--line);border-top:4px solid var(--blue);box-shadow:0 6px 26px #16234209}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0}h1,h2,h3,strong,.brand{font-weight:650}
+h1{font-size:36px;line-height:1.13;letter-spacing:-.036em}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+h3{font-size:17px;line-height:1.35;letter-spacing:-.01em}
+code{font:13px/1.55 Consolas,monospace}
+svg{display:block;flex:none}
+.onlyjs,[hidden]{display:none!important}.js .onlyjs:not([hidden]){display:flex!important}
+.bar,.brand,.controls,.title,.meta,.toolbar,.line,.legend li,.verdict,.search,.caption{display:flex;align-items:center;gap:12px}
+.bar,.title,.legend li,.caption{justify-content:space-between}
+.bar{padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:17px;line-height:1.2;letter-spacing:-.022em;gap:10px}
+.brand svg,.overline,.stage,.action b,.metric,.section-no,.brand em{color:var(--blue)}
+.brand em{font-style:normal}
+.controls,.meta{gap:8px;flex-wrap:wrap}
+button,select,input{line-height:1.2;font-family:inherit;font-size:14px;color:inherit;background:white;border:1px solid #bec9db;border-radius:6px;min-height:38px;padding:8px 12px}
+input{font-weight:400;width:100%;border:0}input::placeholder{color:var(--muted)}
+button,select{cursor:pointer;font-weight:600}button{display:flex;align-items:center;justify-content:center;gap:8px}
+button:hover,select:hover{border-color:var(--blue);color:var(--blue)}
+.primary{color:white;background:var(--blue);border-color:var(--blue)}
+.primary:hover{color:white;background:#123797}
+:focus-visible{outline:3px solid #618aff;outline-offset:3px}
+#copy-status{font-size:14px;color:var(--muted);text-align:right}
+#copy-status:not(:empty){padding-top:10px}
+textarea{width:100%;height:130px}
+.title{padding:28px 0 24px;align-items:end}
+.overline,.stage,.metric,.meta,.section-no,dt,.caption{font-size:12px;line-height:1.4;font-weight:650;letter-spacing:.055em;text-transform:uppercase}
+.overline{margin:0 0 7px}.source{text-align:right;max-width:46%}
+.source code{display:block;font-size:14px}
+.source small,.note,footer,.metric small,.legend,.context,.scope,.quiet,dt,.caption{color:var(--muted)}
+.summary{display:grid;grid-template-columns:1.65fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.decision{padding:23px 26px;background:#f8faff}
+.decision h2{font-size:22px}
+.verdict{align-items:flex-start;gap:10px}
+.stop{color:var(--stop)}.risk{color:var(--risk)}.info{color:var(--info)}.clear{color:#14744f}
+.verdict svg{margin-top:1px}
+.object{display:block;margin:10px 0 5px;color:var(--muted)}
+.reason{margin-top:8px}
+.action{margin-top:15px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.action b{font-weight:650}
+.chart{padding:23px 24px;border-left:1px solid var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.chart h2{font-size:16px;letter-spacing:-.01em}
+.chart-data{display:grid;grid-template-columns:minmax(90px,34%) 1fr;align-items:center;gap:18px}
+.ring{display:grid;place-items:center;position:relative}
+.ring>*{grid-area:1/1}
+.ring svg{width:100%;height:auto}.ring strong{font-size:27px;font-variant-numeric:tabular-nums}
+.legend{padding:0;list-style:none;font-size:14px}
+.legend li{gap:8px;padding:5px 0}
+.legend li:before{content:"";width:9px;height:9px;background:currentColor;border-radius:2px;flex:none}
+.legend span{flex:1;color:var(--text)}.legend b{font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}
+.scope{margin-top:12px;font-size:14px;border-left:3px solid var(--risk);padding-left:12px}
+.context{display:grid;grid-template-columns:repeat(var(--columns,3),1fr);gap:18px 24px;padding:22px 0;font-size:14px}
+.four{--columns:4}
+.context>div+div{border-left:1px solid var(--line);padding-left:18px}
+.context:not(.four)>div:nth-child(3n+1){border:0;padding:0}
+.context dd{margin-top:4px;color:var(--text);line-height:1.4}
+dt{letter-spacing:.04em}
+.sequence{border-top:1px solid var(--line);padding:21px 0 24px}
+.sequence ol{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;gap:18px;margin-top:16px;color:#37445b;font-size:14px}
+.stage{display:flex;gap:9px;align-items:center;margin-bottom:8px;text-transform:none;font-size:15px;letter-spacing:0}
+.stage b{width:27px;height:27px;background:var(--pale);display:grid;place-items:center;border-radius:50%;font-size:13px;flex:none}
+.sequence li:not(:last-child) .stage:after{content:"";height:1px;flex:1;background:#b8c9f8}
+.gate{display:block;font-weight:650;font-size:13px;margin:6px 0}
+.clients{margin-top:7px;border-top:1px solid var(--line);padding-top:6px;font-size:13px}
+.clients b{color:var(--blue)}
+.batch{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.batch>p{margin-top:8px;font-size:14px}
+.file{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;break-inside:avoid}
+.file b{color:var(--blue)}
+.assessment{margin:0 0 18px;font-size:14px}
+.assessment h3{margin:16px 0 7px}.assessment p{margin:6px 0}
+.comparison{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:12px;border-bottom:1px solid var(--line);padding:7px 10px;break-inside:avoid}
+.comparison.labels{background:var(--pale);font-weight:600;break-after:avoid}
+.repair{padding:7px 0;border-top:1px solid var(--line);break-inside:avoid}
+.toolbar{padding:14px 0;border-block:1px solid var(--line);gap:10px;font-size:14px;font-weight:600}
+.search{width:280px;margin-right:auto;border:1px solid #bec9db;border-radius:6px;padding:0 0 0 11px;background:white;gap:0;color:var(--muted)}
+.search input{min-height:36px;border-radius:6px;color:var(--text)}
+.toolbar span{color:var(--muted);font-weight:400}
+#count{font-weight:650;color:var(--text);font-variant-numeric:tabular-nums}
+.block{margin-top:25px}
+.block h2{display:flex;gap:10px;align-items:baseline;padding-bottom:15px;border-bottom:2px solid #35435d}
+.block h2 span{font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row{padding:20px 0;display:grid;grid-template-columns:174px minmax(0,1fr);gap:22px;border-bottom:1px solid var(--line);break-inside:avoid}
+.meta{align-items:start;gap:6px;flex-direction:column;text-transform:none;letter-spacing:0}
+.tag{display:flex;align-items:center;gap:6px;font-size:14px}
+.meta code{color:var(--muted);font-size:12px}
+.row p{margin-top:6px;font-size:14px}
+.row small,.row b,.line strong{font-size:inherit;font-weight:600}
+.line{flex-wrap:wrap;font-size:13px;gap:5px 17px;color:var(--muted);margin-top:8px}
+.line p{margin:0;font-size:13px}
+.row .advice{color:#37445b}
+.advice b{color:var(--blue)}
+.note,#no-match{font-size:14px;padding-top:16px}
+.digest{font-size:13px;margin:24px 0 0;color:var(--muted)}
+footer{margin-top:23px;padding-top:16px;border-top:1px solid var(--line);font-size:13px}
+@media screen and (max-width:1080px){
+:root{--pad:30px}main{margin:12px auto}.summary{grid-template-columns:1.25fr 1fr}
+.chart,.decision{padding:20px}.row{grid-template-columns:150px minmax(0,1fr)}
+}
+@media screen and (max-width:790px){
+:root{--pad:20px}main{margin:0;border-inline:none}
+.summary{display:block}.chart{border:0;border-top:1px solid var(--line);gap:6px}
+.chart-data{grid-template-columns:100px 1fr;gap:24px}
+.brand{font-size:16px}.controls button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.controls button{width:40px;height:40px}.controls{flex-wrap:nowrap}
+.title{display:block;padding:21px 0 18px}.source{display:flex;max-width:none;gap:10px;text-align:left;align-items:center;flex-wrap:wrap;margin-top:9px}
+h1{font-size:30px}.decision h2{font-size:20px}
+.context{grid-template-columns:1fr 1fr;gap:15px}
+.context>div+div{border:0;padding:0}
+.sequence ol{grid-template-columns:1fr 1fr}
+.toolbar{flex-wrap:wrap}.search{order:3;width:100%}.toolbar>label:first-child{position:absolute;clip-path:inset(50%)}
+.toolbar>span{margin-left:auto}.row{display:block}.meta{flex-direction:row;align-items:center;gap:9px;margin-bottom:8px}
+}
+@media screen and (max-width:520px){
+.bar{gap:8px}.brand{max-width:190px}.brand svg{width:30px}
+.context{grid-template-columns:1fr;gap:10px;padding-block:17px}
+.context>div{display:grid;grid-template-columns:32% auto;gap:12px}.context dd{margin:0}
+.sequence ol{grid-template-columns:1fr;gap:12px;margin:13px 0 0}
+.sequence li{position:relative;padding-left:38px}.stage b{position:absolute;top:0;left:0}
+.sequence li:not(:last-child) .stage:after{position:absolute;top:30px;bottom:-9px;left:13px;width:1px;height:auto}
+.stage{margin-bottom:2px}.chart-data{grid-template-columns:minmax(62px,32%) 1fr;gap:14px}
+.legend,.tag,.toolbar,select{font-size:13px}.decision,.chart{padding:16px}.ring strong{font-size:20px}
+.file{grid-template-columns:1fr 1fr;gap:4px}.file code{grid-column:1/-1}
+.comparison{font-size:13px;grid-template-columns:1.2fr 1fr 1fr;padding:7px 0;gap:7px}
+}
+@page{size:A4;margin:13mm}
+@media print{
+html.js body .onlyjs,.js .onlyjs:not([hidden]),textarea,#copy-status{display:none!important}
+body{background:white;color:#101827;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+main{border:0;box-shadow:none;padding:0;margin:0}
+.bar,.context,.title,.sequence{padding-block:8px}.block{margin-top:10px}
+.row{padding-block:7px}.row p,.line{margin-top:3px}.line p{margin:0}
+.sequence ol,.assessment{margin-block:5px}.assessment h3{margin:7px 0 4px}
+.assessment p{margin:4px 0}.row h3{font-size:10pt}.block h2{padding-bottom:7px}
+.row,.assessment,.sequence li{line-height:1.32}
+h1{font-size:22pt}.chart,.decision{padding:12px}.decision h2,h2{font-size:14pt}
+h3{font-size:11pt}.context,.legend,.row p,.sequence ol,.action,.line p,.meta code,dt,footer{font-size:9pt}
+.context{gap:10px}.context>div+div{padding-left:8px}
+.summary{grid-template-columns:1.45fr 1fr}.chart-data{grid-template-columns:84px 1fr;gap:10px}
+.ring strong{font-size:16pt}.row{grid-template-columns:154px 1fr;gap:12px}
+.tag{font-size:9pt}.meta code{font-size:8pt}
+h1,h2,h3{break-after:avoid}.summary,.context,.sequence ol,.digest{break-inside:avoid}
+.clients,.gate,.file,.batch>p{font-size:9pt}
+.assessment,.comparison code,.repair code{font-size:9pt}.comparison,.repair{padding:4px}
+}
+</style></head><body><main><header><div class="bar"><div class="brand"><svg width="35" height="37" viewBox="0 0 36 38" fill="currentColor" aria-hidden="true">
+<path d="M1 9 18 0l17 9-17 9Z"/><path d="m1 13 17 9 17-9v6l-17 9-17-9Z" opacity=".8"/>
+<path d="m1 23 17 9 17-9v6l-17 9-17-9Z" opacity=".58"/></svg><span>Database Migration <em>Guard</em></span></div><div class="controls onlyjs"><button type="button" class="" id="print" title="Печать"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5 M6 17H3V8h18v9h-3 M6 14h12v7H6z M17 11h.5"/></svg><span>Печать</span></button><button type="button" class="primary" id="copy" title="Скопировать видимый отчёт"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9z M15 5V3H3v12h2"/></svg><span>Скопировать видимый отчёт</span></button></div></div><div id="copy-status" role="status" data-ok="Скопировано" data-fail="Копирование недоступно. Выделите текст отчёта ниже."></div><textarea id="fallback" readonly hidden aria-label="Скопировать видимый отчёт"></textarea><div class="title"><div><p class="overline">PostgreSQL &nbsp; / &nbsp; Сравнение схем</p><h1>Ревью миграции</h1></div><div class="source"><code>before.sql → after.sql</code><small></small></div></div></header><div class="facts"><div class="summary"><div class="decision"><div class="verdict"><span class="stop"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z M12 7v6 M12 16.7v.1"/></svg></span><h2>Нужно ручное решение</h2></div><code class="object">&quot;public&quot;.&quot;orders&quot;.&quot;contact_email&quot;</code><p class="reason">В наборе изменений есть старое и новое имена. Переименование возможно, но не доказано.</p><p class="action"><b>Что проверить: </b>Исправьте или подтвердите предпосылки вручную.</p></div><div class="chart"><h2>Операции по риску</h2><div class="chart-data"><div class="ring"><svg aria-hidden="true" viewBox="0 0 120 120" stroke-width="12" fill="none"><circle cx="60" cy="60" r="52" stroke="#e4e9f2"/><g transform="rotate(-90 60 60)"><circle class="stop" cx="60" cy="60" r="52" stroke="currentColor" pathLength="1000" stroke-dasharray="600.00000 1000" stroke-dashoffset="0.00000"/><circle class="risk" cx="60" cy="60" r="52" stroke="currentColor" pathLength="1000" stroke-dasharray="400.00000 1000" stroke-dashoffset="-600.00000"/></g></svg><strong>5</strong></div><ul class="legend"><li class="stop"><span>Блокирующие</span><b>3</b></li><li class="risk"><span>Остальные риски</span><b>2</b></li><li class="info"><span>Прочие записи</span><b>0</b></li></ul></div></div></div><dl class="context"><div><dt>Проверки</dt><dd>Проверено в пределах поддерживаемых конструкций</dd></div><div><dt>Направление</dt><dd>Текущая → желаемая</dd></div><div><dt>Пробный запуск</dt><dd>Не проведён / нет подтверждённых результатов</dd></div></dl></div><section class="assessment"><h3>Сравнение схем</h3><div class="comparison labels"><span>Объект</span><span>Текущая</span><span>Целевая</span></div><div class="comparison "><span>2 · Столбец · <b class="risk">Неоднозначно</b><br><code>&quot;public&quot;.&quot;orders&quot;.&quot;contact_email&quot;</code></span><span><code>text</code></span><span><code>—</code></span></div><div class="comparison "><span>3 · Столбец · <b class="risk">Неоднозначно</b><br><code>&quot;public&quot;.&quot;orders&quot;.&quot;customer_id&quot;</code></span><span><code>—</code></span><span><code>bigint</code></span></div><div class="comparison "><span>4 · Столбец · <b class="risk">Неоднозначно</b><br><code>&quot;public&quot;.&quot;orders&quot;.&quot;status&quot;</code></span><span><code>—</code></span><span><code>text</code></span></div><div class="comparison "><span>1 · Индекс · <b class="info">Добавлено</b><br><code>&quot;public&quot;.&quot;orders_by_customer&quot;</code></span><span><code>—</code></span><span><code>index</code></span></div><div class="comparison "><span>5 · Таблица · <b class="risk">Изменено</b><br><code>&quot;public&quot;.&quot;orders&quot;</code></span><span><code>table</code></span><span><code>table</code></span></div><h3>Восстановление после сбоя</h3><p>Остановите исполнитель, сохраните журналы и снимите свежую схему. Сверьте коммит и записи. Список охватывает только шаги плана схемы.</p><p class="repair"><b class="risk">5 · Вручную</b> · <code>&quot;public&quot;.&quot;orders&quot;</code><br>Сохраните текущие значения. Подготовьте проверенное исправление или поэтапное восстановление.</p><p class="repair"><b class="risk">4 · Вручную</b> · <code>&quot;public&quot;.&quot;orders&quot;.&quot;status&quot;</code><br>Сохраните текущие значения. Подготовьте проверенное исправление или поэтапное восстановление.</p><p class="repair"><b class="risk">3 · Вручную</b> · <code>&quot;public&quot;.&quot;orders&quot;.&quot;customer_id&quot;</code><br>Сохраните текущие значения. Подготовьте проверенное исправление или поэтапное восстановление.</p><p class="repair"><b class="risk">2 · Вручную</b> · <code>&quot;public&quot;.&quot;orders&quot;.&quot;contact_email&quot;</code><br>Сохраните текущие значения. Подготовьте проверенное исправление или поэтапное восстановление.</p><p class="repair"><b class="risk">1 · Вручную</b> · <code>&quot;public&quot;.&quot;orders_by_customer&quot;</code><br>Сохраните текущие значения. Подготовьте проверенное исправление или поэтапное восстановление.</p><p>До возврата трафика перепроверьте ключи, значения, ограничения и обе версии клиента на отдельной копии.</p></section><div class="toolbar onlyjs"><label for="filter">Риск</label><select id="filter"><option value="all">Все записи</option><option value="stop">Блокирующие</option><option value="risk">Остальные риски</option><option value="info">Прочие записи</option></select><label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 1-.01 0 M15 15l6 6"/></svg><input id="search" type="search" autocomplete="off" aria-label="Поиск по записям" placeholder="Поиск по записям"></label><span aria-live="polite">Показано <span id="count"></span></span></div><p id="subset" class="scope" hidden>Отфильтрованные записи <strong></strong>. Сводка остаётся общей.</p><section class="block"><h2>Замечания <span>5</span></h2><article class="row" data-group="risk"><div class="meta"><span class="tag risk"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z M12 10v4 M12 17v.1"/></svg>Предупреждение</span><code>P_CREATE_OBJECT</code></div>
+<div><h3>Создание объекта требует проверки зависимостей и семантики.</h3>
+<p class="advice"><b>Что проверить: </b>Исправьте или подтвердите предпосылки вручную.</p><div class="line"><p><b>Объект: </b>&quot;public&quot;.&quot;orders_by_customer&quot;</p><p><b>Место: </b>after.sql:7:1</p></div></div></article><article class="row" data-group="risk"><div class="meta"><span class="tag risk"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z M12 10v4 M12 17v.1"/></svg>Не определён</span><code>P_POSSIBLE_RENAME</code></div>
+<div><h3>В наборе изменений есть старое и новое имена. Переименование возможно, но не доказано.</h3>
+<p class="advice"><b>Что проверить: </b>Исправьте или подтвердите предпосылки вручную.</p><div class="line"><p><b>Объект: </b>&quot;public&quot;.&quot;orders&quot;.&quot;contact_email&quot;</p><p><b>Место: </b>before.sql:1:1</p></div></div></article><article class="row" data-group="risk"><div class="meta"><span class="tag risk"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z M12 10v4 M12 17v.1"/></svg>Не определён</span><code>P_POSSIBLE_RENAME</code></div>
+<div><h3>В наборе изменений есть старое и новое имена. Переименование возможно, но не доказано.</h3>
+<p class="advice"><b>Что проверить: </b>Исправьте или подтвердите предпосылки вручную.</p><div class="line"><p><b>Объект: </b>&quot;public&quot;.&quot;orders&quot;.&quot;customer_id&quot;</p><p><b>Место: </b>after.sql:1:1</p></div></div></article><article class="row" data-group="risk"><div class="meta"><span class="tag risk"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z M12 10v4 M12 17v.1"/></svg>Не определён</span><code>P_POSSIBLE_RENAME</code></div>
+<div><h3>В наборе изменений есть старое и новое имена. Переименование возможно, но не доказано.</h3>
+<p class="advice"><b>Что проверить: </b>Исправьте или подтвердите предпосылки вручную.</p><div class="line"><p><b>Объект: </b>&quot;public&quot;.&quot;orders&quot;.&quot;status&quot;</p><p><b>Место: </b>after.sql:1:1</p></div></div></article><article class="row" data-group="risk"><div class="meta"><span class="tag risk"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z M12 10v4 M12 17v.1"/></svg>Предупреждение</span><code>P_ORDER_CHANGED</code></div>
+<div><h3>Отличается порядок столбцов. Простое добавление не воспроизведёт целевую структуру.</h3>
+<p class="advice"><b>Что проверить: </b>Исправьте или подтвердите предпосылки вручную.</p><div class="line"><p><b>Объект: </b>&quot;public&quot;.&quot;orders&quot;</p><p><b>Место: </b>after.sql:1:1</p></div></div></article></section><section class="block"><h2>План <span>5</span></h2><article class="row" data-group="risk"><div class="meta"><span class="tag risk"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z M12 10v4 M12 17v.1"/></svg>Предупреждение</span><code>create_object</code></div>
+<div><h3>&quot;public&quot;.&quot;orders_by_customer&quot;</h3>
+<p>Создание объекта требует проверки зависимостей и семантики.</p><p class="advice"><b>Что проверить: </b>Разделите изменение на независимо проверяемые операции.</p><p><b>Условия: </b>Подтвердите порядок зависимостей, права и восстановление на отдельной копии.</p><p class="advice"><b>Условия: </b>manual_review</p><div class="line"><p><b>Результат: </b>review</p><p><b>Откат: </b>unknown</p><p><b>Транзакция: </b>manual</p><p><b>Место: </b>after.sql:7:1</p></div></div></article><article class="row" data-group="stop"><div class="meta"><span class="tag stop"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z M12 7v6 M12 16.7v.1"/></svg>Заблокировано</span><code>possible_rename</code></div>
+<div><h3>&quot;public&quot;.&quot;orders&quot;.&quot;contact_email&quot;</h3>
+<p>В наборе изменений есть старое и новое имена. Переименование возможно, но не доказано.</p><p class="advice"><b>Что проверить: </b>Сохраните прежний интерфейс до переноса клиентов. Удаление вынесите в отдельный выпуск.</p><p><b>Условия: </b>Остановите прежние запросы и фоновые задачи. Проверьте восстановление удаляемых значений.</p><p class="advice"><b>Условия: </b>manual_review</p><div class="line"><p><b>Результат: </b>blocked</p><p><b>Откат: </b>unknown</p><p><b>Транзакция: </b>manual</p><p><b>Место: </b>before.sql:1:1</p></div></div></article><article class="row" data-group="stop"><div class="meta"><span class="tag stop"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z M12 7v6 M12 16.7v.1"/></svg>Заблокировано</span><code>possible_rename</code></div>
+<div><h3>&quot;public&quot;.&quot;orders&quot;.&quot;customer_id&quot;</h3>
+<p>В наборе изменений есть старое и новое имена. Переименование возможно, но не доказано.</p><p class="advice"><b>Что проверить: </b>Сохраните прежний интерфейс до переноса клиентов. Удаление вынесите в отдельный выпуск.</p><p><b>Условия: </b>Остановите прежние запросы и фоновые задачи. Проверьте восстановление удаляемых значений.</p><p class="advice"><b>Условия: </b>manual_review</p><div class="line"><p><b>Результат: </b>blocked</p><p><b>Откат: </b>unknown</p><p><b>Транзакция: </b>manual</p><p><b>Место: </b>after.sql:1:1</p></div></div></article><article class="row" data-group="stop"><div class="meta"><span class="tag stop"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z M12 7v6 M12 16.7v.1"/></svg>Заблокировано</span><code>possible_rename</code></div>
+<div><h3>&quot;public&quot;.&quot;orders&quot;.&quot;status&quot;</h3>
+<p>В наборе изменений есть старое и новое имена. Переименование возможно, но не доказано.</p><p class="advice"><b>Что проверить: </b>Сохраните прежний интерфейс до переноса клиентов. Удаление вынесите в отдельный выпуск.</p><p><b>Условия: </b>Остановите прежние запросы и фоновые задачи. Проверьте восстановление удаляемых значений.</p><p class="advice"><b>Условия: </b>manual_review</p><div class="line"><p><b>Результат: </b>blocked</p><p><b>Откат: </b>unknown</p><p><b>Транзакция: </b>manual</p><p><b>Место: </b>after.sql:1:1</p></div></div></article><article class="row" data-group="risk"><div class="meta"><span class="tag risk"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z M12 10v4 M12 17v.1"/></svg>Предупреждение</span><code>order_changed</code></div>
+<div><h3>&quot;public&quot;.&quot;orders&quot;</h3>
+<p>Отличается порядок столбцов. Простое добавление не воспроизведёт целевую структуру.</p><p class="advice"><b>Что проверить: </b>Разделите изменение на независимо проверяемые операции.</p><p><b>Условия: </b>Подтвердите порядок зависимостей, права и восстановление на отдельной копии.</p><p class="advice"><b>Условия: </b>manual_review</p><div class="line"><p><b>Результат: </b>review</p><p><b>Откат: </b>unknown</p><p><b>Транзакция: </b>manual</p><p><b>Место: </b>after.sql:1:1</p></div></div></article></section><p id="no-match" hidden>Нет записей по этому фильтру.</p><p class="digest">Отпечаток плана: <code>bdfd837c60d29a3021b0054123c6b2963949f7d4f8a7fa5de5c5791577c30189</code></p><footer>Формирование отчёта не исполняет SQL. Это не разрешение на развёртывание.</footer></main><script>
+'use strict';
+document.documentElement.classList.add('js');
+const q=(s)=>document.querySelector(s), rows=[...document.querySelectorAll('.row')];
+const filter=q('#filter'), search=q('#search'), count=q('#count'), empty=q('#no-match'), status=q('#copy-status'), fallback=q('#fallback');
+const match=rows.map(r=>r.textContent.toLowerCase()), sections=[...document.querySelectorAll('.block')];
+function apply(){
+ const query=search.value.trim().toLowerCase();
+ let n=0;
+ rows.forEach((row,i)=>{
+  row.hidden=(filter.value!=='all' && row.dataset.group!==filter.value)||!match[i].includes(query);
+  if(!row.hidden)n++;
+ });
+ sections.forEach(section=>{
+  const all=section.querySelectorAll('.row').length, visible=section.querySelectorAll('.row:not([hidden])').length;
+  section.hidden=all>0&&!visible || (!all && (filter.value!=='all'||!!query));
+  section.querySelector('h2 span').textContent=visible===all?all:visible+' / '+all;
+ });
+ count.textContent=n+' / '+rows.length;
+ empty.hidden=!rows.length||n>0;
+ q('#subset').hidden=n===rows.length;
+ q('#subset strong').textContent=count.textContent;
+ fallback.hidden=true;status.textContent='';
+}
+filter.addEventListener('change',apply);search.addEventListener('input',apply);apply();
+q('#print').addEventListener('click',()=>window.print());
+q('#copy').addEventListener('click',async()=>{
+ const parts=[q('.brand'),q('.title'),q('.facts'),q('.sequence'),q('.assessment'),q('#subset'),...sections,empty,q('.digest'),q('footer')];
+ const v=parts.filter(el=>el&&!el.hidden).map(el=>el.innerText.trim()).join('\n\n');
+ fallback.value=v;
+ try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error();await navigator.clipboard.writeText(v);fallback.hidden=true;status.textContent=status.dataset.ok}
+ catch{fallback.hidden=false;fallback.focus();fallback.select();let ok=false;try{ok=document.execCommand('copy')}catch{};if(ok){fallback.hidden=true;status.textContent=status.dataset.ok;q('#copy').focus()}else{status.textContent=status.dataset.fail}}
+});
+</script></body></html>
