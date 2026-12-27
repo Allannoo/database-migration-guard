@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "guard": {
+      "command": "C:\\Tools\\guard\\runtime\\python.exe",
+      "args": [
+        "-I",
+        "-B",
+        "-c",
+        "import guard; raise SystemExit(guard.main())",
+        "mcp",
+        "--root",
+        "C:\\Work\\Sample"
+      ]
+    }
+  }
+}
