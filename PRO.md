@@ -1,40 +1,60 @@
-# Database Migration Guard · Windows x64
+# Database Migration Guard · v1.0.0-free-pro.2
+
+Windows 10/11 x64 · .NET Framework 4.7.2+ · [GitHub Releases](https://github.com/Allannoo/database-migration-guard/releases/tag/v1.0.0-free-pro.2)
 
 ## Установка · Setup
 
-1. Скачайте `guard-free-pro-windows-x64.zip` и `guard-free-pro-windows-x64.zip.sha256` в [Releases](https://github.com/Allannoo/database-migration-guard/releases/tag/v1.0.0-free-pro.1). Автоматический архив Source code не содержит готовой программы.
-2. Выполните в PowerShell в папке загрузки команду ниже. Сравните результат с SHA-256 издателя. При несовпадении не запускайте программу.
-3. Распакуйте весь архив в новую папку. Устанавливать Python отдельно для запуска программы не требуется.
+| Вариант · Package | Файл · File | Контрольная сумма · Digest |
+|---|---|---|
+| Установка для текущего пользователя · Per-user installer | [guard-free-pro-windows-x64-setup.exe](https://github.com/Allannoo/database-migration-guard/releases/download/v1.0.0-free-pro.2/guard-free-pro-windows-x64-setup.exe) | [SHA-256](https://github.com/Allannoo/database-migration-guard/releases/download/v1.0.0-free-pro.2/guard-free-pro-windows-x64-setup.exe.sha256) |
+| Переносная версия · Portable | [guard-free-pro-windows-x64.zip](https://github.com/Allannoo/database-migration-guard/releases/download/v1.0.0-free-pro.2/guard-free-pro-windows-x64.zip) | [SHA-256](https://github.com/Allannoo/database-migration-guard/releases/download/v1.0.0-free-pro.2/guard-free-pro-windows-x64.zip.sha256) |
 
-1. Download `guard-free-pro-windows-x64.zip` and `guard-free-pro-windows-x64.zip.sha256` from [Releases](https://github.com/Allannoo/database-migration-guard/releases/tag/v1.0.0-free-pro.1). The automatic Source code archive does not include the application.
-2. Run the command below in PowerShell in the download folder. Compare with the published SHA-256 value. Stop if they differ.
-3. Extract the entire ZIP into a new directory. A separate Python installation is unnecessary for running the application.
+Скачайте один файл и его `.sha256`. Откройте PowerShell в папке загрузки и выполните строку для выбранного файла. Сравните результат с первым значением из `.sha256`. При несовпадении остановитесь. Установщик и программа без цифровой подписи издателя. Не отключайте защиту Windows.
+
+Download one package and its `.sha256`. In the download folder, run the matching PowerShell command and compare the hash with the first value in the checksum file. Stop if they differ. The installer and app are unsigned. Keep Windows protections enabled.
 
 ```powershell
+Get-FileHash -Algorithm SHA256 .\guard-free-pro-windows-x64-setup.exe
 Get-FileHash -Algorithm SHA256 .\guard-free-pro-windows-x64.zip
 ```
 
-Если Windows сообщает об отсутствии `VCRUNTIME140.dll`, установите [Microsoft Visual C++ Redistributable x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170). Не загружайте отдельные DLL и не отключайте защиту Windows.
+- **EXE.** Запустите установщик, выберите язык и следуйте подсказкам. Программа появится в меню «Пуск». Папка установки — `%LOCALAPPDATA%\Programs\Allannoo\guard`.
+- **ZIP.** Распакуйте весь архив в новую папку и откройте `Start.exe`. Архив Source code на GitHub не содержит готовой программы.
+- **EXE.** Run the installer, choose a language and follow the prompts. Use the Start menu shortcut. The default folder is `%LOCALAPPDATA%\Programs\Allannoo\guard`.
+- **ZIP.** Extract the whole archive into a new folder and run `Start.exe`. The automatic GitHub Source code archive does not include the application.
 
-If Windows reports a missing `VCRUNTIME140.dll`, install [Microsoft Visual C++ Redistributable x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170). Avoid standalone DLL downloads and leave Windows protection enabled.
+## Диагностика · Diagnostics
 
-## Проверка запуска · Verify installation
+Откройте PowerShell в папке программы. Отдельная установка Python не нужна. Команда `--check` проверяет среду локально и возвращает JSON без диалогов. Если обязательный компонент недоступен, выполните `--prepare` вручную. При необходимости программа предложит загрузить [Visual C++ Redistributable x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170). Установка требует согласия и проверки подписи Microsoft. Windows может запросить права администратора. Не скачивайте отдельные DLL.
 
-Откройте PowerShell в распакованной папке. Ожидается редакция `pro` и статус `free_pro`.
+Open PowerShell in the application folder. Python is included. `--check` runs a local check and returns JSON without dialogs. If a required component is unavailable, run `--prepare` interactively. The launcher can offer the Microsoft Visual C++ Redistributable x64 download. Installation requires consent and Microsoft signature verification. Windows may ask for administrator approval. Avoid standalone DLL downloads.
 
-Open PowerShell in the extracted folder. Look for edition `pro` and status `free_pro`.
+```powershell
+.\Start.exe --check
+```
+
+```powershell
+.\Start.exe --prepare
+```
+
+Язык окна · Desktop language
+
+```powershell
+.\Start.exe --lang ru
+.\Start.exe --lang en
+```
+
+## Первый отчёт · First report
+
+Ожидаются редакция `pro` и статус `free_pro`. Команда отчёта использует файлы из комплекта.
+
+Look for edition `pro` and status `free_pro`. The report command uses bundled inputs.
 
 ```powershell
 .\guard.cmd --help
 .\guard.cmd --version
 .\guard.cmd license status
 ```
-
-Для работы из командной строки используйте `guard.cmd`.
-
-Use `guard.cmd` from PowerShell.
-
-Первый отчёт на русском · First report in Russian
 
 ```powershell
 .\guard.cmd plan --actual before.sql --desired after.sql --format html --output report.html --lang ru
@@ -57,15 +77,31 @@ Exit code 1 means the sample plan needs review. Open the report before deciding 
 Set the absolute program path and a dedicated permitted folder. Avoid granting access to an entire drive. Use a trusted client. Your AI provider may receive tool responses.
 
 ```powershell
-& 'C:\Tools\guard\guard.cmd' mcp --root 'C:\Work\Sample'
+& 'C:\Tools\guard\Start.exe' --cli mcp --root 'C:\Work\Sample'
 ```
 
-Команда запускает сервер, который ждёт сообщений от клиента. Закройте клиент для остановки. Чтобы удалить портативную программу, сохраните свои отчёты отдельно и удалите распакованную папку.
+В примере `C:\Tools` — условная папка. В конфигурации укажите фактический путь к `Start.exe` и папку проекта. Сервер ожидает сообщения клиента по stdio. Закройте клиент для остановки. Режимы CLI и MCP не проверяют обновления автоматически.
 
-The server waits for client messages. Close the client to stop it. To remove the portable application, save reports separately and delete the extracted folder.
+Replace the sample `C:\Tools` path with the actual location of `Start.exe` and set your project folder. The server waits for client messages over stdio. Close the client to stop it. CLI and MCP skip automatic update checks.
 
-## Обновление · Updating
+## Обновление и удаление · Updates and removal
 
-Закройте приложение и остановите клиент MCP. Сохраните отчёты за пределами папки установки. Проверьте сумму нового архива, распакуйте его отдельно и обновите пути в клиенте. Запустите проверку версии и первый отчёт перед удалением старой папки.
+При обычном запуске окна программа обращается к ленте релизов GitHub не чаще раза в сутки, включая предварительные выпуски Free Pro. Если доступна новая версия, можно открыть страницу релиза. Установка выполняется вручную. Отсутствие сети не мешает запуску. Настройка действует для этого инструмента и текущего пользователя.
 
-Close the application and MCP client. Keep your reports outside the installation directory. Verify and extract the new package into its own folder, then update the client paths. Check the edition and run a report before removing the old folder.
+The desktop launcher checks the GitHub release feed at most once a day, including Free Pro prereleases. When an update is available, you can open the release page and install it yourself. Offline launch still works. The preference applies to this tool and Windows user.
+
+| Команда · Command | Назначение · Purpose |
+|---|---|
+| `.\Start.exe --update` | Проверить вручную · Check manually |
+| `.\Update.exe --json` | Запрос к GitHub с ответом JSON · Query GitHub and return JSON |
+| `.\Update.exe --disable` | Выключить автопроверку · Disable automatic checks |
+| `.\Update.exe --enable` | Включить автопроверку · Enable automatic checks |
+
+Перед сменой версии закройте приложение и клиент MCP. Храните отчёты отдельно. После обновления проверьте `--version`, обновите пути MCP при необходимости и создайте первый отчёт.
+
+Close the app and MCP client before upgrading. Keep reports elsewhere. Check `--version`, adjust MCP paths if needed and generate a report after upgrading.
+
+- **EXE.** Запустите новый установщик. Прежняя папка сохраняется рядом как резервная копия. Перенесите нужные данные вручную. Для удаления используйте раздел «Приложения» в параметрах Windows или `Uninstall.exe` в папке программы.
+- **ZIP.** Распакуйте новую версию в отдельную папку. Для удаления сохраните нужные файлы отдельно и удалите папку распаковки.
+- **EXE.** Run the new installer. The previous directory is kept alongside the new one as a backup. Transfer any needed data manually. Remove the app in Windows Settings → Apps or run `Uninstall.exe` in the application folder.
+- **ZIP.** Extract each version separately. To uninstall, save your files elsewhere and remove the extracted folder.
